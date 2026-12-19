@@ -7,7 +7,9 @@ import re
 import subprocess
 import sys
 import tomllib
+import unicodedata
 from dataclasses import dataclass
+from html import unescape
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -113,27 +115,89 @@ def check_tracked_names(findings: set[Finding], paths: list[Path]) -> None:
             findings.add(Finding(relative(path), 1, "forbidden public filename"))
 
 
-def check_markdown_links(findings: set[Finding], contents: dict[Path, str]) -> int:
-    link_pattern = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
-    checked = 0
-    for path, text in contents.items():
-        if path.suffix.lower() != ".md":
+# Keep line numbers intact and ignore examples when checking rendered links.
+HIDDEN_BLOCK = re.compile(
+    r"<!--.*?(?:-->|\Z)|^ {0,3}(`{3,}|~{3,})[^\n]*\n.*?(?:^ {0,3}\1(?:`*|~*)[ \t]*$|\Z)",
+    re.MULTILINE | re.DOTALL,
+)
+LINK = re.compile(r"(!?)\[([^\]\n]*)\]\(([^)\n]*)\)")
+
+
+def visible_markdown(text: str) -> str:
+    return HIDDEN_BLOCK.sub(lambda match: "\n" * match.group().count("\n"), text)
+
+
+def markdown_links(text: str):
+    # Retain link labels written as inline code, but ignore links inside code.
+    text = re.sub(r"(`+)([^\n]*?)\1", "code", text)
+    for match in LINK.finditer(text):
+        raw = match[3].strip()
+        if raw.startswith("<") and ">" in raw:
+            target = raw[1:raw.index(">")].strip()
+        else:
+            target = raw.split(maxsplit=1)[0] if raw else ""
+        yield line_for(text, match.start()), target, bool(match[1])
+
+
+def markdown_anchors(text: str) -> set[str]:
+    anchors = set(re.findall(r"""<a\s+(?:name|id)=["']([^"']+)["']""", text, re.I))
+    previous = ""
+    generated = set()
+    suffixes: dict[str, int] = {}
+    for line in text.splitlines():
+        heading = re.match(r"^ {0,3}#{1,6}[ \t]+(.+)", line)
+        if heading:
+            label = re.sub(r"\s+#+\s*$", "", heading[1])
+        elif previous and re.fullmatch(r" {0,3}(?:=+|-+)[ \t]*", line):
+            label = previous
+        else:
+            previous = line.strip()
             continue
-        for match in link_pattern.finditer(text):
-            target = match.group(1).strip()
-            if target.startswith("<") and ">" in target:
-                target = target[1 : target.index(">")]
-            else:
-                target = target.split(maxsplit=1)[0]
-            if not target or target.startswith(("#", "http://", "https://", "mailto:")):
+        previous = ""
+        label = LINK.sub(r"\2", label)
+        label = unescape(re.sub(r"<[^>]+>", "", label)).strip().lower()
+        # GitHub retains letters, combining marks, numbers, hyphens and underscores.
+        base = "".join(
+            c for c in label if c in " -_" or unicodedata.category(c)[0] in "LMN"
+        ).replace(" ", "-")
+        slug = base
+        suffix = suffixes.get(base, 0)
+        while slug in generated:
+            suffix += 1
+            slug = f"{base}-{suffix}"
+        suffixes[base] = suffix
+        generated.add(slug)
+    return anchors | generated
+
+
+def check_markdown_links(findings: set[Finding], contents: dict[Path, str]) -> int:
+    documents = {
+        path: visible_markdown(text) for path, text in contents.items()
+        if path.suffix.lower() == ".md"
+    }
+    anchors = {path: markdown_anchors(text) for path, text in documents.items()}
+    checked = 0
+    for path, text in documents.items():
+        for line, target, _ in markdown_links(text):
+            if target.startswith(("http://", "https://", "mailto:")):
                 continue
             checked += 1
-            local_target = unquote(target.split("#", 1)[0].split("?", 1)[0])
-            resolved = (path.parent / local_target).resolve()
+            if not target:
+                findings.add(Finding(relative(path), line, "empty Markdown destination"))
+                continue
+            location, _, fragment = target.partition("#")
+            local_target = unquote(location.partition("?")[0])
+            resolved = (path.parent / local_target).resolve() if local_target else path
             if ROOT not in resolved.parents and resolved != ROOT:
-                findings.add(Finding(relative(path), line_for(text, match.start()), "link escapes repository"))
-            elif not resolved.exists():
-                findings.add(Finding(relative(path), line_for(text, match.start()), "missing local link"))
+                findings.add(Finding(relative(path), line, "link escapes repository"))
+            elif resolved not in documents and not resolved.exists():
+                findings.add(Finding(relative(path), line, "missing local link"))
+            elif (
+                fragment
+                and resolved.suffix.lower() == ".md"
+                and unquote(fragment) not in anchors.get(resolved, set())
+            ):
+                findings.add(Finding(relative(path), line, "missing Markdown anchor"))
     return checked
 
 
@@ -180,28 +244,23 @@ def check_profile_contract(findings: set[Finding]) -> None:
     text = path.read_text(encoding="utf-8")
     public_projects = {
         "Anisonary": ("anisonary", "anisonary"),
-        "Personal Space": ("personal-space", "space"),
         "Wallpect": ("wallpect", "wallpect"),
     }
-    overview_projects = {
-        "RigStage": ("pc-ai-3d-builder", "rigstage"),
-        "AisleStage": ("aislestage", "aislestage"),
-        "StudyMix AI": ("studymix-ai", "studymix"),
-    }
     # Match complete Markdown destinations so lookalike or nested URLs fail.
-    destinations = set(re.findall(r"\[[^\]]*\]\(([^)]+)\)", text))
+    destinations = {
+        target for _, target, image in markdown_links(visible_markdown(text)) if not image
+    }
     required_links = {"portfolio": "https://k-y.cc", "licensing scope": "LICENSING.md"}
     for label, (repository, hostname) in public_projects.items():
         required_links[f"{label} repository"] = f"https://github.com/kyeunga25/{repository}"
         required_links[f"{label} website"] = f"https://{hostname}.k-y.cc"
-    for label, (repository, hostname) in overview_projects.items():
-        required_links[f"{label} product overview"] = f"https://{hostname}.k-y.cc"
-        offset = text.lower().find(f"github.com/kyeunga25/{repository}")
-        if offset >= 0:
-            findings.add(Finding(relative(path), line_for(text, offset), f"{label} repository link"))
     for label, target in required_links.items():
         if target not in destinations:
             findings.add(Finding(relative(path), 1, f"missing profile link: {label}"))
+
+    for target in destinations:
+        if re.match(r"https?://(?:space|rigstage|aislestage|studymix)\.k-y\.cc(?:[/?#:]|$)", target, re.I):
+            findings.add(Finding(relative(path), 1, "unavailable project destination"))
 
     deprecated = {
         "legacy repository name": "marketing_image_ai_web",
@@ -209,12 +268,16 @@ def check_profile_contract(findings: set[Finding]) -> None:
         "outdated private-source label": "Private source / 私人原始碼",
         "stale Wallpect version": "/wallpect/releases/tag/v0.2.2",
         "stale Anisonary version": "/anisonary/releases/tag/v1.1.0",
-        "stale Personal Space version": "/personal-space/releases/tag/v0.6.0",
+        "retired project title": "personal space",
+        "retired source": "personal-space",
+        "retired builder": "rigstage",
+        "retired studio": "aislestage",
+        "retired audio": "studymix",
         "split released-products section": "## 已發布產品 / Released products",
         "split private-beta section": "## 私人測試與早期開發 / Private beta and early work",
     }
     for label, fragment in deprecated.items():
-        offset = text.find(fragment)
+        offset = text.lower().find(fragment.lower())
         if offset >= 0:
             findings.add(Finding(relative(path), line_for(text, offset), label))
 
