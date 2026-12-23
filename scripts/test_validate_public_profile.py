@@ -24,8 +24,15 @@ class MarkdownTests(unittest.TestCase):
                 profile.check_profile_contract(findings)
                 self.assertIn("missing profile link: licensing scope", {f.category for f in findings})
 
+    def test_archive_link_requires_the_exact_case_anchor(self):
+        text = README.read_text(encoding="utf-8").replace("#rigstage", "#rigstage-old")
+        with patch.object(profile.Path, "read_text", return_value=text):
+            findings = set()
+            profile.check_profile_contract(findings)
+            self.assertIn("missing profile link: rigstage case study", {f.category for f in findings})
+
     def test_unavailable_project_link_cannot_return_as_an_extra_link(self):
-        for host in ("space", "rigstage", "aislestage", "studymix"):
+        for host in ("space", "rigstage", "aislestage", "studymix", "daas"):
             with self.subTest(host=host), patch.object(
                 profile.Path, "read_text", return_value=f"[Website](https://{host}.k-y.cc/)"
             ):

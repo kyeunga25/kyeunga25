@@ -254,12 +254,23 @@ def check_profile_contract(findings: set[Finding]) -> None:
     for label, (repository, hostname) in public_projects.items():
         required_links[f"{label} repository"] = f"https://github.com/kyeunga25/{repository}"
         required_links[f"{label} website"] = f"https://{hostname}.k-y.cc"
+    required_links.update({
+        "business site": "https://daap.k-y.cc/",
+        "archive": "https://k-y.cc/archive.html",
+        "publishing source": "https://github.com/kyeunga25/personal-space",
+        "agent guide": "codex/AGENTS.example.md",
+        "publishing release": "https://github.com/kyeunga25/personal-space/releases/tag/v0.8.0",
+    })
+    for slug in ("aislestage", "rigstage", "studymix", "personal-space"):
+        required_links[f"{slug} case study"] = f"https://k-y.cc/archive.html#{slug}"
+    for slug in ("aislestage", "rigstage", "studymix-ai"):
+        required_links[f"{slug} screenshot"] = f"assets/projects/{slug}.jpg"
     for label, target in required_links.items():
         if target not in destinations:
             findings.add(Finding(relative(path), 1, f"missing profile link: {label}"))
 
     for target in destinations:
-        if re.match(r"https?://(?:space|rigstage|aislestage|studymix)\.k-y\.cc(?:[/?#:]|$)", target, re.I):
+        if re.match(r"https?://(?:space|rigstage|aislestage|studymix|daas)\.k-y\.cc(?:[/?#:]|$)", target, re.I):
             findings.add(Finding(relative(path), 1, "unavailable project destination"))
 
     deprecated = {
@@ -268,11 +279,6 @@ def check_profile_contract(findings: set[Finding]) -> None:
         "outdated private-source label": "Private source / 私人原始碼",
         "stale Wallpect version": "/wallpect/releases/tag/v0.2.2",
         "stale Anisonary version": "/anisonary/releases/tag/v1.1.0",
-        "retired project title": "personal space",
-        "retired source": "personal-space",
-        "retired builder": "rigstage",
-        "retired studio": "aislestage",
-        "retired audio": "studymix",
         "split released-products section": "## 已發布產品 / Released products",
         "split private-beta section": "## 私人測試與早期開發 / Private beta and early work",
     }
