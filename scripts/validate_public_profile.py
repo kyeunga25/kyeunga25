@@ -265,12 +265,20 @@ def check_profile_contract(findings: set[Finding]) -> None:
         required_links[f"{slug} case study"] = f"https://k-y.cc/archive.html#{slug}"
     for slug in ("aislestage", "rigstage", "studymix-ai"):
         required_links[f"{slug} screenshot"] = f"assets/projects/{slug}.jpg"
+    demos = set()
+    for slug in ("aislestage", "rigstage", "studymix", "personal-space"):
+        host = "space" if slug == "personal-space" else slug
+        demo = f"https://{host}.k-y.cc/?lang=zh-Hant"
+        demos.add(demo)
+        required_links[f"{slug} demo"] = demo
+        required_links[f"{slug} demo source"] = f"https://github.com/kyeunga25/project-showcase/tree/main/sites/{slug}"
+    required_links["AI workflow"] = "workflow/README.md"
     for label, target in required_links.items():
         if target not in destinations:
             findings.add(Finding(relative(path), 1, f"missing profile link: {label}"))
 
     for target in destinations:
-        if re.match(r"https?://(?:space|rigstage|aislestage|studymix|daas)\.k-y\.cc(?:[/?#:]|$)", target, re.I):
+        if target not in demos and re.match(r"https?://(?:space|rigstage|aislestage|studymix|daas)\.k-y\.cc(?:[/?#:]|$)", target, re.I):
             findings.add(Finding(relative(path), 1, "unavailable project destination"))
 
     deprecated = {

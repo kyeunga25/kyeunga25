@@ -40,6 +40,16 @@ class MarkdownTests(unittest.TestCase):
                 profile.check_profile_contract(findings)
                 self.assertIn("unavailable project destination", {f.category for f in findings})
 
+    def test_demos_are_localised_and_limited_to_the_display_page(self):
+        for locale, file in (("zh-Hant", "README.md"), ("zh-Hans", "zh-Hans.md"), ("en", "en.md")):
+            text = (profile.ROOT / file).read_text(encoding="utf-8")
+            links = {target for _, target, _ in profile.markdown_links(profile.visible_markdown(text))}
+            for slug in ("personal-space", "rigstage", "aislestage", "studymix"):
+                host = "space" if slug == "personal-space" else slug
+                self.assertIn(f"https://{host}.k-y.cc/?lang={locale}", links)
+                self.assertIn(f"https://github.com/kyeunga25/project-showcase/tree/main/sites/{slug}", links)
+                self.assertEqual(sum(x.startswith(f"https://{host}.k-y.cc/") for x in links), 1)
+
     def test_link_with_code_label_remains_visible(self):
         with patch.object(profile.Path, "read_text", return_value="[`Licence`](LICENSING.md)"):
             findings = set()
