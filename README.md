@@ -1,32 +1,30 @@
 # Ken Yeung
 
-我主要寫網站和工具，使用 TypeScript、React、Astro 和 Cloudflare。
+**繁體中文** · [简体中文](zh-Hans.md) · [English](en.md) · [個人網站](https://k-y.cc)
 
-I build web apps and tools with TypeScript, React, Astro and Cloudflare.
+我用 TypeScript、React、Astro 和 Cloudflare 開發網站與工具。我特別在意一件事，當資料改了、任務失敗了，使用者是否知道發生了甚麼，還能不能繼續下一步。
 
-[個人網站 / Website](https://k-y.cc)
+## 精選作品
 
-## 項目 / Projects
+- **[Anisonary｜動畫歌典](https://anisonary.k-y.cc)**　按季度、作品和創作者找動畫歌曲，追溯歌曲製作名單和官方來源。[原始碼](https://github.com/kyeunga25/anisonary)
+- **[Wallpect](https://wallpect.k-y.cc)**　在瀏覽器調整 Apple 裝置桌布，預覽裁切再匯出，原圖留在裝置上。[原始碼](https://github.com/kyeunga25/wallpect)
+- **[搭手 AI](https://daap.k-y.cc/)**　把香港中小企的報價、訊息和網店訂單整理成可跟進的工作。
 
-- **[Anisonary｜動畫歌典](https://github.com/kyeunga25/anisonary)** — 按季度、作品或創作者搜尋動畫歌曲。 Find anime themes by season, title or artist. [網站 / Website](https://anisonary.k-y.cc)
-- **[Wallpect](https://github.com/kyeunga25/wallpect)** — 在瀏覽器內預覽、調整及輸出 Apple 裝置桌布。 Local wallpaper preview and export for Apple devices. [網站 / Website](https://wallpect.k-y.cc)
-- **[搭手 AI](https://daap.k-y.cc/)** — 香港中小企營運助手，展示如何把報價、訊息及網店訂單整理成跟進清單。 AI-assisted follow-up for small businesses in Hong Kong.
+## 我如何與 AI Agent 協作
 
-## 過往實作 / Earlier work
+我先寫出一個可能出錯的情境，再把介面、規則和測試拆開。Agent 可以平行處理互不重疊的部分，我負責定義驗收條件、審閱差異和跑完整流程。以商品圖為例，批准後改價，三款輸出的舊批准都要失效。
 
-以下為已暫停或結束的項目，連結提供當時的畫面或版本。
-Screenshots and releases from past projects.
+**[從需求到驗收，閱讀我的 AI 工作流程](workflow/README.md)** · [Codex 指引範例](codex/AGENTS.example.md)
 
-[查看完整流程、版本及介面 / Project archive](https://k-y.cc/archive.html)
+## 按工作方向閱讀
 
-- **[AisleStage](https://k-y.cc/archive.html#aislestage)** — Campaign Agent 核對商品資料，規劃三種尺寸的素材，交由人手審批。 An agent checked product details and planned three formats for human review. [畫面 / Screenshot](assets/projects/aislestage.jpg)
-- **[RigStage](https://k-y.cc/archive.html#rigstage)** — 在 3D 組裝工具中，以模擬任務驗證重試及模型檔案檢查。 Tested retries and 3D file checks with simulated jobs. [畫面 / Screenshot](assets/projects/rigstage.jpg)
-- **[StudyMix AI](https://k-y.cc/archive.html#studymix)** — 私人播放清單及選段原型，合成音訊只用於測試流程。 Audio selection and playlists with synthetic tests. Melody retention remains unverified. [畫面 / Screenshot](assets/projects/studymix-ai.jpg)
-- **[Personal Space](https://github.com/kyeunga25/personal-space)** — 雙語文章發佈系統，分開私人編輯及公開閱讀。 Bilingual publishing with a private editor. [v0.8.0](https://github.com/kyeunga25/personal-space/releases/tag/v0.8.0) · [流程 / Case study](https://k-y.cc/archive.html#personal-space)
+以下項目已暫停或結束。[完整復盤](https://k-y.cc/archive.html) 保留原版畫面、開發歷程與驗證範圍。
 
-我用 [Codex 指引範例](codex/AGENTS.example.md) 記錄代理可修改的範圍、驗證步驟和提交前的檢查。
-My coding agent guidelines cover scope, tests and review before committing.
+- **AI 產品與營運自動化**　[AisleStage](https://k-y.cc/archive.html#aislestage) 的 Campaign Agent 如何核對資料、規劃三種比例，並等人批准。[畫面](assets/projects/aislestage.jpg) · [互動展示](https://aislestage.k-y.cc/?lang=zh-Hant) · [展示原碼](https://github.com/kyeunga25/project-showcase/tree/main/sites/aislestage)
+- **前端及 3D 互動**　[RigStage](https://k-y.cc/archive.html#rigstage) 把零件相容性和模型審核分開，用模擬任務測試失敗重試。[畫面](assets/projects/rigstage.jpg) · [互動展示](https://rigstage.k-y.cc/?lang=zh-Hant) · [展示原碼](https://github.com/kyeunga25/project-showcase/tree/main/sites/rigstage)
+- **音訊與非同步任務**　[StudyMix AI](https://k-y.cc/archive.html#studymix) 的選段與播放清單原型。合成音訊可驗證流程，AI 保留旋律仍待聽測。[畫面](assets/projects/studymix-ai.jpg) · [互動展示](https://studymix.k-y.cc/?lang=zh-Hant) · [展示原碼](https://github.com/kyeunga25/project-showcase/tree/main/sites/studymix)
+- **全端及內容管理**　[Personal Space](https://k-y.cc/archive.html#personal-space) 在私人編輯和公開閱讀之間核對版本、署名及來源權利。[原始碼](https://github.com/kyeunga25/personal-space) · [v0.8.0](https://github.com/kyeunga25/personal-space/releases/tag/v0.8.0) · [互動展示](https://space.k-y.cc/?lang=zh-Hant) · [展示原碼](https://github.com/kyeunga25/project-showcase/tree/main/sites/personal-space)
 
-**其他程式 / Earlier code** · SSIME [Android](https://github.com/kyeunga25/SSIME_Android) / [iOS](https://github.com/kyeunga25/SSIME_ios) · Forks [BT-App](https://github.com/kyeunga25/BT-App) / [SuperMall](https://github.com/kyeunga25/CSCI3100-Project-SuperMall)
+**早期程式碼**　SSIME [Android](https://github.com/kyeunga25/SSIME_Android) / [iOS](https://github.com/kyeunga25/SSIME_ios) · 衍生項目 [BT-App](https://github.com/kyeunga25/BT-App) / [SuperMall](https://github.com/kyeunga25/CSCI3100-Project-SuperMall)
 
-[授權 / Licence](LICENSING.md)
+[授權範圍](LICENSING.md)
