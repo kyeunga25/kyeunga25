@@ -22,7 +22,7 @@
 
 - **AI 產品與營運自動化**　[AisleStage](https://k-y.cc/archive.html#aislestage) 的 Campaign Agent 如何核對資料、規劃三種比例，並等人批准。[畫面](assets/projects/aislestage.jpg) · [互動展示](https://aislestage.k-y.cc/?lang=zh-Hant) · [展示原碼](https://github.com/kyeunga25/project-showcase/tree/main/sites/aislestage)
 - **前端及 3D 互動**　[RigStage](https://k-y.cc/archive.html#rigstage) 把零件相容性和模型審核分開，用模擬任務測試失敗重試。[畫面](assets/projects/rigstage.jpg) · [互動展示](https://rigstage.k-y.cc/?lang=zh-Hant) · [展示原碼](https://github.com/kyeunga25/project-showcase/tree/main/sites/rigstage)
-- **音訊與非同步任務**　[StudyMix AI](https://k-y.cc/archive.html#studymix) 的選段與播放清單原型。合成音訊可驗證流程，AI 保留旋律仍待聽測。[畫面](assets/projects/studymix-ai.jpg) · [互動展示](https://studymix.k-y.cc/?lang=zh-Hant) · [展示原碼](https://github.com/kyeunga25/project-showcase/tree/main/sites/studymix)
+- **音訊與非同步任務**　[StudyMix AI](https://k-y.cc/archive.html#studymix) 已停止開發。互動展示可循環試聽同一首原創小曲的六種編曲，聲音由瀏覽器合成。 [畫面](assets/projects/studymix-ai.jpg) · [互動展示](https://studymix.k-y.cc/?lang=zh-Hant) · [展示原碼](https://github.com/kyeunga25/project-showcase/tree/main/sites/studymix)
 - **全端及內容管理**　[Personal Space](https://k-y.cc/archive.html#personal-space) 在私人編輯和公開閱讀之間核對版本、署名及來源權利。[原始碼](https://github.com/kyeunga25/personal-space) · [v0.8.0](https://github.com/kyeunga25/personal-space/releases/tag/v0.8.0) · [互動展示](https://space.k-y.cc/?lang=zh-Hant) · [展示原碼](https://github.com/kyeunga25/project-showcase/tree/main/sites/personal-space)
 
 **早期程式碼**　SSIME [Android](https://github.com/kyeunga25/SSIME_Android) / [iOS](https://github.com/kyeunga25/SSIME_ios) · 衍生項目 [BT-App](https://github.com/kyeunga25/BT-App) / [SuperMall](https://github.com/kyeunga25/CSCI3100-Project-SuperMall)
